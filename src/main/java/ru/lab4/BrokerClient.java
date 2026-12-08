@@ -66,21 +66,25 @@ public final class BrokerClient implements AutoCloseable {
 
     public synchronized void send(String message) throws IOException {
         requireRole(Role.SENDER);
-        byte[] body = message.getBytes(UTF_8);
-        if (body.length == 0 || body.length > MAX_MESSAGE_SIZE) {
-            throw new IllegalArgumentException("Invalid message size: " + body.length);
-        }
         if (socket.isClosed()) {
             throw new IOException("Client is closed");
         }
         try {
-            output.write(("message " + body.length + "\n").getBytes(US_ASCII));
-            output.write(body);
-            output.flush();
+            sendMessage(output, message);
         } catch (IOException error) {
             closeAfterError(error);
             throw error;
         }
+    }
+
+    private static void sendMessage(OutputStream out, String message) throws IOException {
+        byte[] body = message.getBytes(UTF_8);
+        if (body.length == 0 || body.length > MAX_MESSAGE_SIZE) {
+            throw new IllegalArgumentException("Invalid message size: " + body.length);
+        }
+        out.write(("message " + body.length + "\n").getBytes(US_ASCII));
+        out.write(body);
+        out.flush();
     }
 
     public List<String> receive(int count, Duration timeout) throws InterruptedException, IOException {
