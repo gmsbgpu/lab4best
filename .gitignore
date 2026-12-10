@@ -1,4 +1,6 @@
 /target/
-/run/
+/run/*
+!/run/broker.jar
+!/run/lab4best.jar
 /.idea/
 *.iml
